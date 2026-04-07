@@ -173,8 +173,10 @@
 
         /* Input Area */
         .input-area { display: flex; gap: 10px; flex-shrink: 0; padding-top: 5px; }
-        .input-left { flex: 1.5; }
-        .input-right { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        
+        /* ADDED min-width: 0 to lock flexbox sizing */
+        .input-left { flex: 1.5; min-width: 0; }
+        .input-right { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
         
         .custom-input { 
             width: 100%; 
@@ -185,6 +187,10 @@
             border-radius: 8px; 
             font-size: 13px; 
             transition: all 0.3s ease;
+            
+            /* ADDED min-width & max-width to prevent overlap */
+            min-width: 0;
+            max-width: 100%;
         }
 
         .custom-input:focus { outline: none; border-color: #ff4d4d; background: #1a1a1a; box-shadow: 0 0 10px rgba(255, 77, 77, 0.1); }
