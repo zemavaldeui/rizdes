@@ -319,8 +319,8 @@
                 <textarea id="task-input" class="custom-input" placeholder="WHAT TO DO?"></textarea>
             </div>
             <div class="input-right">
-                <input type="date" id="date-input" class="custom-input" required>
-                <input type="time" id="time-input" class="custom-input" required>
+                <input type="text" id="date-input" class="custom-input" placeholder="SET DATE:" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'">
+                <input type="text" id="time-input" class="custom-input" placeholder="SET TIME:" onfocus="(this.type='time')" onblur="if(!this.value)this.type='text'">
             </div>
         </div>
 
@@ -443,8 +443,13 @@
                 completed: false 
             });
             taskInput.value = ''; 
+            
+            // Reset dates and times back to empty text inputs after saving
             dateInput.value = ''; 
+            dateInput.type = 'text';
             timeInput.value = '';
+            timeInput.type = 'text';
+
             saveTasks(); 
             renderTasks();
         });
