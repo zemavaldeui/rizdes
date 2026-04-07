@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>RIZO - Focus Timer</title>
     <style>
         /* --- DESIGN SYSTEM --- */
@@ -11,6 +11,7 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Fix for mobile tap boxes */
         }
 
         body {
@@ -102,10 +103,7 @@
             transition: all 0.3s ease;
         }
         
-        .icon-btn:hover { 
-            background: #ff4d4d; 
-            border-color: #ff4d4d; 
-        }
+        .icon-btn:hover { background: #ff4d4d; border-color: #ff4d4d; }
 
         .logo {
             font-size: 24px;
@@ -117,7 +115,7 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* SIDEBAR STYLES */
+        /* SIDEBAR */
         .sidebar {
             position: fixed;
             top: 0;
@@ -129,9 +127,7 @@
             transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
             z-index: 1000;
         }
-
         .sidebar.open { transform: translateX(280px); }
-
         .sidebar-header {
             display: flex;
             justify-content: space-between;
@@ -140,11 +136,8 @@
             color: white;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
-
         .sidebar-header h2 { font-size: 18px; letter-spacing: 2px; font-weight: 800; }
-
         .sidebar-menu { list-style: none; margin-top: 10px; }
-
         .sidebar-menu a {
             display: block;
             color: #888888;
@@ -157,13 +150,7 @@
             transition: all 0.3s ease;
             border-left: 3px solid transparent;
         }
-
-        .sidebar-menu a:hover {
-            color: #ffffff;
-            background: #151515;
-            border-left-color: #ff4d4d;
-            padding-left: 30px;
-        }
+        .sidebar-menu a:hover { color: #ffffff; background: #151515; border-left-color: #ff4d4d; padding-left: 30px; }
 
         .sidebar-overlay {
             position: fixed;
@@ -176,7 +163,6 @@
             display: none;
             z-index: 999;
         }
-
         .sidebar-overlay.show { display: block; }
 
         .container {
@@ -237,12 +223,6 @@
             cursor: pointer; 
             transition: all 0.3s ease;
         }
-        .clear-btn:hover { 
-            background: #1a1a1a;
-            color: #ff4d4d; 
-            border-color: #ff4d4d; 
-            transform: translateY(-2px);
-        }
 
         /* MODAL STYLES */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 1100; }
@@ -250,11 +230,7 @@
         .time-input-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
         .modal input { width: 100%; background: #0a0a0a; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: white; text-align: center; font-weight: 800; }
         
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-          -webkit-appearance: none;
-          margin: 0;
-        }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
         .modal-buttons { display: flex; gap: 10px; }
         .modal-btn { flex: 1; padding: 15px; border-radius: 8px; font-weight: 800; cursor: pointer; border: none; text-transform: uppercase; }
@@ -302,12 +278,12 @@
             <button class="mode-btn" id="break-mode">BREAK</button>
         </div>
 
-        <div class="timer-display" id="timer">00:25:00</div>
+        <div class="timer-display" id="timer">00:00:00</div>
 
         <div class="action-grid">
             <button class="action-btn btn-green" id="start-btn">START</button>
-            <button class="action-btn" id="reset-btn">RESET TIME</button>
-            <button class="action-btn" id="clear-btn">CLEAR SESSION</button>
+            <button class="action-btn" id="reset-btn">RESET</button>
+            <button class="action-btn" id="clear-btn">CLEAR</button>
         </div>
 
         <div class="customize-row">
@@ -319,15 +295,9 @@
         <div class="modal">
             <h3 id="modal-title" style="margin-bottom: 20px;">SET CUSTOM TIME</h3>
             <div class="time-input-row">
-                <div class="input-group">
-                    <input type="number" id="custom-h" placeholder="H" min="0">
-                </div>
-                <div class="input-group">
-                    <input type="number" id="custom-m" placeholder="M" min="0" max="59">
-                </div>
-                <div class="input-group">
-                    <input type="number" id="custom-s" placeholder="S" min="0" max="59">
-                </div>
+                <div class="input-group"><input type="number" id="custom-h" placeholder="H" min="0"></div>
+                <div class="input-group"><input type="number" id="custom-m" placeholder="M" min="0" max="59"></div>
+                <div class="input-group"><input type="number" id="custom-s" placeholder="S" min="0" max="59"></div>
             </div>
             <div class="modal-buttons">
                 <button class="modal-btn btn-cancel" id="modal-cancel">CANCEL</button>
@@ -337,36 +307,27 @@
     </div>
 
     <script>
-        // --- THEME LOGIC ---
-        const theme = localStorage.getItem('theme');
-        if (theme === 'light') {
-            document.body.classList.add('light-mode');
-        }
+        // --- THEME ---
+        if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
 
-        // --- SIDEBAR LOGIC ---
+        // --- SIDEBAR ---
         const menuBtn = document.getElementById('menu-btn');
         const closeSidebarBtn = document.getElementById('close-sidebar-btn');
         const sidebar = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebar-overlay');
 
-        function openSidebar() { 
-            sidebar.classList.add('open'); 
-            sidebarOverlay.classList.add('show'); 
-        }
-        
-        function closeSidebar() { 
-            sidebar.classList.remove('open'); 
-            sidebarOverlay.classList.remove('show'); 
-        }
+        const toggleSidebar = (show) => {
+            sidebar.classList.toggle('open', show);
+            sidebarOverlay.classList.toggle('show', show);
+        };
+        menuBtn.onclick = () => toggleSidebar(true);
+        closeSidebarBtn.onclick = () => toggleSidebar(false);
+        sidebarOverlay.onclick = () => toggleSidebar(false);
 
-        menuBtn.addEventListener('click', openSidebar);
-        closeSidebarBtn.addEventListener('click', closeSidebar);
-        sidebarOverlay.addEventListener('click', closeSidebar);
-
-        // --- TIMER LOGIC ---
-        let focusSettings = { h: 0, m: 25, s: 0 };
-        let breakSettings = { h: 0, m: 0, s: 5 }; 
-        let timeLeft = 1500; 
+        // --- TIMER ---
+        let focusSettings = { h: 0, m: 0, s: 0 };
+        let breakSettings = { h: 0, m: 0, s: 0 }; 
+        let timeLeft = 0; 
         let timerId = null;
         let isRunning = false;
         let sessions = 0;
@@ -374,36 +335,31 @@
 
         const timerDisplay = document.getElementById('timer');
         const startBtn = document.getElementById('start-btn');
-        const customizeBtn = document.getElementById('customize-btn');
         const focusModeBtn = document.getElementById('focus-mode');
         const breakModeBtn = document.getElementById('break-mode');
+        const customizeBtn = document.getElementById('customize-btn');
+        const modalTitle = document.getElementById('modal-title');
 
-        if (Notification.permission !== "granted") Notification.requestPermission();
+        let audioCtx = null;
 
         function playAlarm(repeats = 5) {
-            const context = new (window.AudioContext || window.webkitAudioContext)();
-            function beep(count) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const beep = (count) => {
                 if (count <= 0) return;
-                const osc = context.createOscillator();
-                const gain = context.createGain();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
                 osc.connect(gain);
-                gain.connect(context.destination);
+                gain.connect(audioCtx.destination);
                 osc.type = "sine";
                 osc.frequency.value = 880; 
-                gain.gain.setValueAtTime(0, context.currentTime);
-                gain.gain.linearRampToValueAtTime(1, context.currentTime + 0.1);
-                gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.8);
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
                 osc.start();
-                osc.stop(context.currentTime + 1);
+                osc.stop(audioCtx.currentTime + 1);
                 setTimeout(() => beep(count - 1), 1200);
-            }
+            };
             beep(repeats);
-        }
-
-        function showNotification() {
-            if (Notification.permission === "granted") {
-                new Notification("RIZO Timer", { body: `${currentMode} session finished!` });
-            }
         }
 
         function updateUI() {
@@ -413,35 +369,17 @@
             timerDisplay.textContent = `${h}:${mins}:${secs}`;
             document.getElementById('session-count').textContent = sessions;
             document.getElementById('mode-text').textContent = currentMode;
-            customizeBtn.innerHTML = `⚙ CUSTOM ${currentMode} TIME`;
-
-            if (currentMode === 'FOCUS') {
-                focusModeBtn.classList.add('active');
-                breakModeBtn.classList.remove('active');
-            } else {
-                breakModeBtn.classList.add('active');
-                focusModeBtn.classList.remove('active');
-            }
-
+            
+            focusModeBtn.classList.toggle('active', currentMode === 'FOCUS');
+            breakModeBtn.classList.toggle('active', currentMode === 'BREAK');
             startBtn.textContent = isRunning ? "PAUSE" : "START";
+
+            // Update text based on mode
+            customizeBtn.innerHTML = `⚙ CUSTOM ${currentMode} TIME`;
 
             localStorage.setItem('timerState', JSON.stringify({
                 timeLeft, currentMode, isRunning, sessions, focusSettings, breakSettings
             }));
-        }
-
-        function startTimer() {
-            if (isRunning) {
-                clearInterval(timerId);
-                localStorage.removeItem('timerEndTime');
-                isRunning = false;
-            } else {
-                isRunning = true;
-                const endTime = Date.now() + (timeLeft * 1000);
-                localStorage.setItem('timerEndTime', endTime);
-                timerId = setInterval(tick, 1000);
-            }
-            updateUI();
         }
 
         function tick() {
@@ -456,28 +394,46 @@
                 clearInterval(timerId);
                 localStorage.removeItem('timerEndTime');
                 isRunning = false;
-                
-                playAlarm(5); 
-                showNotification();
-                
+                playAlarm(5);
                 if (currentMode === 'FOCUS') {
                     sessions++;
-                    // AUTO PROCEED TO BREAK (BUT DON'T START)
                     setTimeout(() => switchMode('BREAK'), 100); 
                 } else {
-                    // AUTO PROCEED TO FOCUS (BUT DON'T START)
                     setTimeout(() => switchMode('FOCUS'), 100);
                 }
             }
             updateUI();
         }
 
+        function startTimer() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (timeLeft <= 0) return; 
+            
+            if (isRunning) {
+                clearInterval(timerId);
+                localStorage.removeItem('timerEndTime');
+                isRunning = false;
+            } else {
+                isRunning = true;
+                const endTime = Date.now() + (timeLeft * 1000);
+                localStorage.setItem('timerEndTime', endTime);
+                timerId = setInterval(tick, 1000);
+            }
+            updateUI();
+        }
+
         function switchMode(mode) {
+            if (isRunning && currentMode !== mode) {
+                const confirmed = confirm(`Switching to ${mode} mode will interrupt and stop your current ${currentMode} session. Continue?`);
+                if (!confirmed) return;
+            }
+
             clearInterval(timerId);
             isRunning = false;
             localStorage.removeItem('timerEndTime');
             currentMode = mode;
-            timeLeft = mode === 'FOCUS' ? (focusSettings.h*3600)+(focusSettings.m*60)+focusSettings.s : (breakSettings.h*3600)+(breakSettings.m*60)+breakSettings.s;
+            const settings = (mode === 'FOCUS') ? focusSettings : breakSettings;
+            timeLeft = (settings.h * 3600) + (settings.m * 60) + settings.s;
             updateUI();
         }
 
@@ -489,9 +445,11 @@
                 sessions = saved.sessions;
                 focusSettings = saved.focusSettings;
                 breakSettings = saved.breakSettings;
-                isRunning = saved.isRunning; 
+                isRunning = saved.isRunning;
+            } else {
+                timeLeft = 0;
             }
-
+            
             const endTime = localStorage.getItem('timerEndTime');
             if (endTime && isRunning) {
                 const remaining = Math.round((endTime - Date.now()) / 1000);
@@ -499,7 +457,6 @@
                     timeLeft = remaining;
                     timerId = setInterval(tick, 1000);
                 } else {
-                    timeLeft = 0;
                     isRunning = false;
                     localStorage.removeItem('timerEndTime');
                 }
@@ -509,36 +466,35 @@
 
         focusModeBtn.onclick = () => switchMode('FOCUS');
         breakModeBtn.onclick = () => switchMode('BREAK');
-        document.getElementById('start-btn').onclick = startTimer;
-        document.getElementById('reset-btn').onclick = () => { 
-            clearInterval(timerId); 
-            isRunning = false; 
-            localStorage.removeItem('timerEndTime'); 
-            timeLeft = currentMode === 'FOCUS' ? (focusSettings.h*3600)+(focusSettings.m*60)+focusSettings.s : (breakSettings.h*3600)+(breakSettings.m*60)+breakSettings.s; 
-            updateUI(); 
+        startBtn.onclick = startTimer;
+        document.getElementById('reset-btn').onclick = () => {
+            if (isRunning) {
+                const confirmed = confirm("This will reset the current timer. Continue?");
+                if (!confirmed) return;
+            }
+            switchMode(currentMode);
         };
         document.getElementById('clear-btn').onclick = () => { sessions = 0; updateUI(); };
 
-        customizeBtn.onclick = () => {
+        const modal = document.getElementById('modal-overlay');
+        document.getElementById('customize-btn').onclick = () => {
             document.getElementById('custom-h').value = "";
             document.getElementById('custom-m').value = "";
             document.getElementById('custom-s').value = "";
-            document.getElementById('modal-overlay').style.display = 'flex';
+            
+            // Dynamic Modal Title
+            modalTitle.innerText = `SET CUSTOM ${currentMode} TIME`;
+            
+            modal.style.display = 'flex';
         };
-
-        document.getElementById('modal-cancel').onclick = () => document.getElementById('modal-overlay').style.display = 'none';
-        
+        document.getElementById('modal-cancel').onclick = () => modal.style.display = 'none';
         document.getElementById('modal-confirm').onclick = () => {
             const h = parseInt(document.getElementById('custom-h').value) || 0;
             const m = parseInt(document.getElementById('custom-m').value) || 0;
             const s = parseInt(document.getElementById('custom-s').value) || 0;
             if (currentMode === 'FOCUS') focusSettings = {h,m,s}; else breakSettings = {h,m,s};
-            timeLeft = (h*3600)+(m*60)+s;
-            clearInterval(timerId);
-            isRunning = false;
-            localStorage.removeItem('timerEndTime');
-            updateUI();
-            document.getElementById('modal-overlay').style.display = 'none';
+            switchMode(currentMode);
+            modal.style.display = 'none';
         };
     </script>
 </body>
