@@ -105,6 +105,36 @@
         .divider { border: 0; height: 1px; background: rgba(255, 255, 255, 0.1); margin-bottom: 10px; }
         .summary-amount { color: white; font-size: 32px; font-weight: 900; }
 
+        /* --- NEW: Legend Section --- */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 5px 0;
+            flex-shrink: 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #888888;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .legend-today { background-color: #00ff88; box-shadow: 0 0 8px rgba(0, 255, 136, 0.4); }
+        .legend-tomorrow { background-color: #ffcc00; box-shadow: 0 0 8px rgba(255, 204, 0, 0.4); }
+        .legend-missed { background-color: #ff4d4d; box-shadow: 0 0 8px rgba(255, 77, 77, 0.4); }
+
         /* Task List */
         .task-list-box { 
             background: #111111;
@@ -148,8 +178,10 @@
             transform: translateX(2px);
         }
 
+        /* Task Indicators */
         .task-item.missed { border-left-color: #ff4d4d; } 
-        .task-item.upcoming { border-left-color: #ffcc00; } 
+        .task-item.today { border-left-color: #00ff88; } 
+        .task-item.tomorrow { border-left-color: #ffcc00; } 
         .task-item.completed { border-left-color: #00ff88; opacity: 0.5; } 
         .task-item.completed .task-text { text-decoration: line-through; color: #777777; }
         
@@ -171,7 +203,7 @@
         .btn-check:hover { filter: grayscale(0); background: rgba(0, 255, 136, 0.2); border-color: #00ff88; }
         .btn-delete:hover { filter: grayscale(0); background: rgba(255, 77, 77, 0.2); border-color: #ff4d4d; }
 
-        /* --- UPDATED: Input Area Layout --- */
+        /* Input Area Layout */
         .input-area { 
             display: flex; 
             flex-direction: column; 
@@ -326,9 +358,15 @@
             </div>
         </div>
 
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color legend-today"></div>Today</div>
+            <div class="legend-item"><div class="legend-color legend-tomorrow"></div>Tomorrow</div>
+            <div class="legend-item"><div class="legend-color legend-missed"></div>Missed</div>
+        </div>
+
         <div class="task-list-box">
+            <button id="btn-clear-tasks" style="display: none; background:none; border:1px solid rgba(255,255,255,0.2); color:#94a3b8; border-radius:8px; padding:8px; margin-bottom:15px; font-size:10px; cursor:pointer; font-weight:bold; text-transform:uppercase;">Clear All Tasks</button>
             <ul class="task-list" id="task-list"></ul>
-            <button id="btn-clear-tasks" style="display: none; background:none; border:1px solid rgba(255,255,255,0.2); color:#94a3b8; border-radius:8px; padding:8px; margin-top:15px; font-size:10px; cursor:pointer; font-weight:bold; text-transform:uppercase;">Clear All Tasks</button>
         </div>
 
         <div class="input-area">
@@ -406,17 +444,40 @@
         function getTaskStatus(task) {
             if (task.completed) return 'completed';
             if (!task.date) return 'normal'; 
+            
+            const now = new Date();
             let targetDateStr = task.date;
             targetDateStr += task.time ? 'T' + task.time : 'T23:59:59';
-            const timeDiff = new Date(targetDateStr).getTime() - new Date().getTime();
-            if (timeDiff < 0) return 'missed';
-            if (timeDiff <= 86400000) return 'upcoming'; 
+            const targetDateTime = new Date(targetDateStr);
+            
+            // Check if missed (date and specific time have passed)
+            if (targetDateTime < now) return 'missed';
+            
+            // Strip the time to check exact calendar days
+            const targetDay = new Date(task.date + 'T00:00:00');
+            targetDay.setHours(0, 0, 0, 0);
+            
+            const todayDay = new Date();
+            todayDay.setHours(0, 0, 0, 0);
+            
+            const tomorrowDay = new Date(todayDay);
+            tomorrowDay.setDate(tomorrowDay.getDate() + 1);
+            
+            if (targetDay.getTime() === todayDay.getTime()) return 'today';
+            if (targetDay.getTime() === tomorrowDay.getTime()) return 'tomorrow';
+            
             return 'normal';
         }
 
         function renderTasks() {
             taskList.innerHTML = '';
             let completedCount = 0, todoCount = 0;
+
+            tasks.sort((a, b) => {
+                let timeA = a.date ? new Date(a.date + 'T' + (a.time || '23:59:59')).getTime() : Number.MAX_SAFE_INTEGER;
+                let timeB = b.date ? new Date(b.date + 'T' + (b.time || '23:59:59')).getTime() : Number.MAX_SAFE_INTEGER;
+                return timeA - timeB;
+            });
 
             if (tasks.length === 0) {
                 taskList.innerHTML = '<li class="empty-message">No tasks yet. Stay productive!</li>';
