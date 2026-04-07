@@ -171,12 +171,25 @@
         .btn-check:hover { filter: grayscale(0); background: rgba(0, 255, 136, 0.2); border-color: #00ff88; }
         .btn-delete:hover { filter: grayscale(0); background: rgba(255, 77, 77, 0.2); border-color: #ff4d4d; }
 
-        /* Input Area */
-        .input-area { display: flex; gap: 10px; flex-shrink: 0; padding-top: 5px; }
+        /* --- UPDATED: Input Area Layout --- */
+        .input-area { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            flex-shrink: 0; 
+            padding-top: 5px; 
+        }
         
-        /* ADDED min-width: 0 to lock flexbox sizing */
-        .input-left { flex: 1.5; min-width: 0; }
-        .input-right { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .datetime-row { 
+            display: flex; 
+            gap: 10px; 
+            width: 100%; 
+        }
+
+        .datetime-row input { 
+            flex: 1; 
+            min-width: 0; 
+        }
         
         .custom-input { 
             width: 100%; 
@@ -187,8 +200,6 @@
             border-radius: 8px; 
             font-size: 13px; 
             transition: all 0.3s ease;
-            
-            /* ADDED min-width & max-width to prevent overlap */
             min-width: 0;
             max-width: 100%;
         }
@@ -321,10 +332,8 @@
         </div>
 
         <div class="input-area">
-            <div class="input-left">
-                <textarea id="task-input" class="custom-input" placeholder="WHAT TO DO?"></textarea>
-            </div>
-            <div class="input-right">
+            <textarea id="task-input" class="custom-input" placeholder="WHAT TO DO?"></textarea>
+            <div class="datetime-row">
                 <input type="text" id="date-input" class="custom-input" placeholder="SET DATE:" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'">
                 <input type="text" id="time-input" class="custom-input" placeholder="SET TIME:" onfocus="(this.type='time')" onblur="if(!this.value)this.type='text'">
             </div>
