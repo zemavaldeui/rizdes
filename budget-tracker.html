@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIZO</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" href="icon/icon192/192.png" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover { 
+            background: #ff4d4d; 
+            border-color: #ff4d4d; 
+        }
+
+        .logo {
+            font-size: 24px;
+            letter-spacing: 4px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #ff4d4d);
+            -webkit-background-clip: text; 
+            background-clip: text;         
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* MAIN LAYOUT */
+        .container {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 420px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        /* SUMMARY BOXES */
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .summary-box {
+            background: #111111;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex: 1;
+            padding: 20px 10px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .summary-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 10px;
+            color: #888888;
+        }
+
+        .summary-amount {
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .text-green { color: #00ff7f; }
+        .text-red { color: #ff4d4d; }
+
+        .divider {
+            border: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+        }
+
+        /* BREAKDOWN LIST */
+        .breakdown-box {
+            background: #111111;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 300px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .breakdown-title {
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .breakdown-list {
+            list-style: none;
+            color: #cccccc;
+            font-size: 14px;
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-top: 10px;
+            padding-right: 5px;
+        }
+
+        .breakdown-list::-webkit-scrollbar { width: 4px; }
+        .breakdown-list::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .breakdown-item:last-child { border-bottom: none; }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #888888;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 15px;
+            display: block;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 77, 77, 0.1);
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+        }
+
+        /* ACTION BUTTONS */
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 5px; /* Removed auto margin so it doesn't push to absolute bottom */
+            padding-bottom: 20px; /* Slightly reduced for a tighter fit */
+        }
+
+        .action-btn {
+            background: #151515;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex: 1;
+            padding: 18px 5px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover { background: #1a1a1a; transform: translateY(-2px); }
+        .action-btn.text-green { color: #00ff7f; }
+        .action-btn.text-green:hover { border-color: #00ff7f; box-shadow: 0 4px 15px rgba(0, 255, 127, 0.1); }
+        .action-btn.text-red { color: #ff4d4d; }
+        .action-btn.text-red:hover { border-color: #ff4d4d; box-shadow: 0 4px 15px rgba(255, 77, 77, 0.1); }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: #0f0f0f;
+            border-right: 1px solid #ff4d4d;
+            transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            z-index: 1000;
+        }
+
+        .sidebar.open { transform: translateX(280px); }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-header h2 { font-size: 18px; letter-spacing: 2px; font-weight: 800; }
+
+        .sidebar-menu { list-style: none; margin-top: 10px; }
+
+        .sidebar-menu a {
+            display: block;
+            color: #888888;
+            text-decoration: none;
+            padding: 18px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover {
+            color: #ffffff;
+            background: #151515;
+            border-left-color: #ff4d4d;
+            padding-left: 30px;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            z-index: 999;
+        }
+
+        .sidebar-overlay.show { display: block; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .modal {
+            background-color: #111111;
+            width: 90%;
+            max-width: 350px;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #ff4d4d;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        #modal-title {
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .modal-error {
+            color: #ff4d4d;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: none;
+            background: rgba(255, 77, 77, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .modal input {
+            width: 100%;
+            background: #0a0a0a;
+            color: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .modal input:focus { outline: none; border-color: #ff4d4d; }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-confirm { background-color: #ff4d4d; color: white; box-shadow: 0 4px 15px rgba(255, 77, 77, 0.2); }
+        .btn-confirm:hover { background-color: #ff6666; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 77, 77, 0.4); }
+        
+        .btn-cancel { background-color: transparent; color: #888888; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-cancel:hover { background-color: rgba(255, 255, 255, 0.05); color: white; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>MENU</h2>
+            <button id="close-sidebar-btn" class="icon-btn">✕</button> 
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="todo-list.html">To-Do List</a></li>
+            <li><a href="focus-timer.html">Focus Timer</a></li>
+        </ul>
+    </nav>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <header class="navbar">
+        <button id="menu-btn" class="icon-btn">☰</button>
+        <h1 class="logo">BUDGET TRACKER</h1>
+        <div style="width: 40px;"></div> </header>
+
+    <main class="container">
+        <div class="summary-row">
+            <div class="summary-box">
+                <span class="summary-label text-green">BUDGET</span>
+                <hr class="divider">
+                <span class="summary-amount" id="allowance-display">₱ 0.00</span>
+            </div>
+            <div class="summary-box">
+                <span class="summary-label text-red">EXPENSE</span>
+                <hr class="divider">
+                <span class="summary-amount" id="expense-display">₱ 0.00</span>
+            </div>
+        </div>
+
+        <div class="breakdown-box">
+            <div class="breakdown-title">BREAKDOWN</div>
+            <hr class="divider">
+            <ul class="breakdown-list" id="breakdown-list"></ul>
+            <button class="clear-btn" id="btn-clear-data">Clear All Data</button>
+        </div>
+
+        <div class="action-row">
+            <button class="action-btn text-green" id="btn-show-allowance">ADD BUDGET</button>
+            <button class="action-btn text-red" id="btn-show-expense">ADD EXPENSE</button>
+        </div>
+    </main>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal">
+            <h3 id="modal-title">Title</h3>
+            <p id="modal-error" class="modal-error">Not enough allowance!</p>
+            <input type="text" id="input-name" placeholder="Name (e.g. Lunch)" style="display:none;">
+            <input type="number" id="input-amount" placeholder="Amount (₱)">
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" id="btn-modal-cancel">Cancel</button>
+                <button class="modal-btn btn-confirm" id="btn-modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SIDEBAR LOGIC ---
+        const menuBtn = document.getElementById('menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        function openSidebar() { 
+            sidebar.classList.add('open'); 
+            sidebarOverlay.classList.add('show'); 
+        }
+        
+        function closeSidebar() { 
+            sidebar.classList.remove('open'); 
+            sidebarOverlay.classList.remove('show'); 
+        }
+
+        menuBtn.addEventListener('click', openSidebar);
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        // --- BUDGET LOGIC ---
+        let totalAllowance = 0;
+        let totalExpense = 0;
+        let transactions = []; 
+        let currentMode = ''; 
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const inputName = document.getElementById('input-name');
+        const inputAmount = document.getElementById('input-amount');
+        const modalTitle = document.getElementById('modal-title');
+        const modalError = document.getElementById('modal-error');
+        const breakdownList = document.getElementById('breakdown-list');
+        const allowanceDisplay = document.getElementById('allowance-display');
+        const expenseDisplay = document.getElementById('expense-display');
+
+        function loadData() {
+            const savedData = localStorage.getItem('budgetData');
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                totalAllowance = parsedData.allowance || 0;
+                totalExpense = parsedData.expense || 0;
+                transactions = parsedData.transactions || [];
+                updateUI();
+                transactions.forEach(item => renderListItem(item.name, item.amount, item.color));
+            }
+        }
+
+        function saveData() {
+            const dataToSave = { 
+                allowance: totalAllowance, 
+                expense: totalExpense, 
+                transactions: transactions 
+            };
+            localStorage.setItem('budgetData', JSON.stringify(dataToSave));
+        }
+
+        function updateUI() {
+            allowanceDisplay.innerText = `₱ ${totalAllowance.toFixed(2)}`;
+            expenseDisplay.innerText = `₱ ${totalExpense.toFixed(2)}`;
+        }
+
+        function renderListItem(name, amount, color) {
+            const li = document.createElement('li');
+            li.className = 'breakdown-item';
+            const colorHex = color === 'green' ? '#00ff7f' : '#ff3b30';
+            li.innerHTML = `<span>${name}</span><span style="color:${colorHex}; font-weight:bold;">₱ ${amount.toFixed(2)}</span>`;
+            breakdownList.prepend(li); 
+        }
+
+        // --- MODAL TRIGGERS ---
+        document.getElementById('btn-show-allowance').onclick = () => {
+            currentMode = 'allowance'; 
+            modalTitle.innerText = "Add Allowance"; 
+            inputName.style.display = 'none';
+            inputAmount.value = ''; 
+            modalError.style.display = 'none'; 
+            modalOverlay.style.display = 'flex';
+        };
+
+        document.getElementById('btn-show-expense').onclick = () => {
+            currentMode = 'expense'; 
+            modalTitle.innerText = "Add Expense"; 
+            inputName.style.display = 'block';
+            inputName.value = ''; 
+            inputAmount.value = ''; 
+            modalError.style.display = 'none'; 
+            modalOverlay.style.display = 'flex';
+        };
+
+        document.getElementById('btn-modal-cancel').onclick = () => {
+            modalOverlay.style.display = 'none';
+        }
+
+        document.getElementById('btn-modal-confirm').onclick = () => {
+            modalError.style.display = 'none';
+            const amount = parseFloat(inputAmount.value);
+            
+            if (isNaN(amount) || amount <= 0) return;
+
+            if (currentMode === 'allowance') {
+                totalAllowance += amount;
+                const entry = { name: "Allowance Added", amount: amount, color: "green" };
+                transactions.push(entry);
+                renderListItem(entry.name, amount, entry.color);
+            } else {
+                const name = inputName.value.trim() || "Expense";
+                if (amount > totalAllowance) { 
+                    modalError.style.display = 'block'; 
+                    return; 
+                }
+                totalExpense += amount; 
+                totalAllowance -= amount;
+                const entry = { name: name, amount: amount, color: "red" };
+                transactions.push(entry);
+                renderListItem(entry.name, amount, entry.color);
+            }
+            
+            updateUI();
+            saveData(); 
+            modalOverlay.style.display = 'none';
+        };
+
+        // --- CLEAR DATA ---
+        document.getElementById('btn-clear-data').onclick = () => {
+            if (confirm("Clear all data?")) {
+                localStorage.removeItem('budgetData');
+                totalAllowance = 0; 
+                totalExpense = 0; 
+                transactions = [];
+                updateUI();
+                breakdownList.innerHTML = '';
+            }
+        };
+
+        // --- SERVICE WORKER ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Budget SW Registered!', reg))
+                    .catch(err => console.error('Budget SW Failed:', err));
+            });
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
