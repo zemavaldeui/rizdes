@@ -539,9 +539,6 @@
             <button id="close-sidebar-btn" class="icon-btn">✕</button>
         </div>
         <ul class="sidebar-menu">
-            <li><a href="index.html" class="active">Home</a></li>
-            <li><a href="budget-tracker.html">Budget Tracker</a></li>
-            <li><a href="todo-list.html">To-Do List</a></li>
         </ul>
     </nav>
 
@@ -606,8 +603,8 @@
 
         <div class="button-group" id="tools-container">
             <button class="tool-btn" id="budget-btn">BUDGET TRACKER</button>
-            <button class="tool-btn" id="todo-btn">TO-DO LIST</button>
             <button class="tool-btn" id="focus-btn">FOCUS TIMER</button>
+            <button class="tool-btn" id="todo-btn">TO-DO LIST</button>
         </div>
         
         <div id="no-results">No tools found matching your search.</div>
@@ -635,7 +632,7 @@
             profileSidebar.classList.toggle('open', show);
             manageOverlay();
             
-            // NEW: Reset settings dropdown when closing the profile sidebar
+            // Reset settings dropdown when closing the profile sidebar
             if (!show) {
                 const settingsPanel = document.getElementById('settings-panel');
                 const settingsArrow = document.getElementById('settings-arrow');

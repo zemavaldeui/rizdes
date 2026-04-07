@@ -108,7 +108,7 @@
         .divider { border: 0; height: 1px; background: rgba(255, 255, 255, 0.1); margin-bottom: 10px; }
         .summary-amount { color: white; font-size: 32px; font-weight: 900; transition: color 0.3s ease; }
 
-        /* --- NEW: Legend Section --- */
+        /* --- Legend Section --- */
         .legend {
             display: flex;
             justify-content: center;
@@ -174,7 +174,7 @@
             color: white; 
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-left: 4px solid #444444;
-            transition: transform 0.2s, background-color 0.2s, border-color 0.3s ease, color 0.3s ease;
+            transition: transform 0.2s, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
         
         .task-item:hover {
@@ -182,16 +182,23 @@
             transform: translateX(2px);
         }
 
-        /* Task Indicators */
+        /* Task Indicators & Completed State */
         .task-item.missed { border-left-color: #ff4d4d; } 
         .task-item.today { border-left-color: #00ff88; } 
         .task-item.tomorrow { border-left-color: #ffcc00; } 
-        .task-item.completed { border-left-color: #00ff88; opacity: 0.5; } 
-        .task-item.completed .task-text { text-decoration: line-through; color: #777777; }
+        
+        .task-item.completed { 
+            background-color: #111111; 
+            border-color: rgba(255,255,255,0.02);
+            border-left-color: #222222; 
+        } 
+        .task-item.completed .task-text { text-decoration: line-through; color: #555555; }
+        .task-item.completed .task-datetime { color: #444444; }
+        .task-item.completed:hover { transform: none; background-color: #151515;}
         
         .task-info { display: flex; flex-direction: column; flex-grow: 1; margin-right: 10px; }
-        .task-text { font-size: 15px; font-weight: 600; margin-bottom: 4px; letter-spacing: 0.5px; }
-        .task-datetime { font-size: 11px; color: #888888; text-transform: uppercase; letter-spacing: 1px; }
+        .task-text { font-size: 15px; font-weight: 600; margin-bottom: 4px; letter-spacing: 0.5px; transition: color 0.3s ease;}
+        .task-datetime { font-size: 11px; color: #888888; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s ease;}
         .task-controls { display: flex; gap: 10px; }
         
         .btn-check, .btn-delete { 
@@ -404,8 +411,26 @@
             background-color: #fafafa;
         }
 
+        /* Light mode clear button override */
+        body.light-mode .clear-btn {
+            border-color: rgba(255, 77, 77, 0.3);
+            color: #e60000;
+        }
+        body.light-mode .clear-btn:hover {
+            background: rgba(255, 77, 77, 0.1);
+            border-color: #e60000;
+        }
+
+        body.light-mode .task-item.completed {
+            background-color: #f9f9f9;
+            border-color: rgba(0,0,0,0.05);
+            border-left-color: #cccccc;
+        }
         body.light-mode .task-item.completed .task-text {
-            color: #888888;
+            color: #bbbbbb;
+        }
+        body.light-mode .task-item.completed .task-datetime {
+            color: #cccccc;
         }
 
         body.light-mode .btn-check, 
@@ -426,7 +451,6 @@
             box-shadow: 0 0 10px rgba(255, 77, 77, 0.15);
         }
         
-        /* Revert invert effect on calendar/clock icons in light mode */
         body.light-mode input[type="date"]::-webkit-calendar-picker-indicator,
         body.light-mode input[type="time"]::-webkit-calendar-picker-indicator { 
             filter: invert(0); 
@@ -475,7 +499,7 @@
         </div>
 
         <div class="task-list-box">
-            <button id="btn-clear-tasks" style="display: none; background:none; border:1px solid rgba(255,255,255,0.2); color:#94a3b8; border-radius:8px; padding:8px; margin-bottom:15px; font-size:10px; cursor:pointer; font-weight:bold; text-transform:uppercase;">Clear All Tasks</button>
+            <button id="btn-clear-tasks" class="clear-btn" style="display: none;">Clear All Tasks</button>
             <ul class="task-list" id="task-list"></ul>
         </div>
 
@@ -590,6 +614,11 @@
             let completedCount = 0, todoCount = 0;
 
             tasks.sort((a, b) => {
+                // If one is completed and the other isn't, push completed to the bottom
+                if (a.completed && !b.completed) return 1;
+                if (!a.completed && b.completed) return -1;
+                
+                // If both have the same completion status, sort by date/time
                 let timeA = a.date ? new Date(a.date + 'T' + (a.time || '23:59:59')).getTime() : Number.MAX_SAFE_INTEGER;
                 let timeB = b.date ? new Date(b.date + 'T' + (b.time || '23:59:59')).getTime() : Number.MAX_SAFE_INTEGER;
                 return timeA - timeB;
